@@ -1,389 +1,226 @@
-<!DOCTYPE html>
-<html lang="nl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>jf.office</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='116' fill='%2315161a'/%3E%3Cg fill='none' stroke='%23fff' stroke-linecap='round'%3E%3Cpath d='M161 196V318Q161 384 96 384' stroke-width='52'/%3E%3Cpath d='M271 384V200Q271 130 341 130' stroke-width='52'/%3E%3Cpath d='M224 226H330' stroke-width='44'/%3E%3C/g%3E%3Ccircle cx='161' cy='128' r='28' fill='%23fff'/%3E%3Crect x='356' y='322' width='44' height='44' rx='11' fill='%233b6cff'/%3E%3Crect x='406' y='322' width='44' height='44' rx='11' fill='%232f9e44'/%3E%3Crect x='356' y='372' width='44' height='44' rx='11' fill='%23fab005'/%3E%3Crect x='406' y='372' width='44' height='44' rx='11' fill='%23e03131'/%3E%3C/svg%3E">
-<script>(function(){var p=localStorage.getItem('jf-theme')||'auto';document.documentElement.dataset.theme=(p==='dark'||(p==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches))?'dark':'light';})();</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-:root{--bg:#eceef2;--surface:#ffffff;--ink:#15161a;--muted:#676b74;--line:#dfe2e7;--hover:#f4f5f7;--soft:rgba(21,22,26,.07);--danger:#c92a2a;--ok:#2b8a3e}
-[data-theme=dark]{--bg:#0e0f11;--surface:#17181b;--ink:#eef0f3;--muted:#9a9ea7;--line:#2a2c31;--hover:#1f2024;--soft:rgba(238,240,243,.08);--danger:#ff8787;--ok:#8ce99a}
-html,body{min-height:100%}
-body{font-family:Onest,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
-button,input{font:inherit;color:inherit}
-button{cursor:pointer;background:none;border:0}
-a{color:inherit;text-decoration:none}
-:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:6px}
-.hidden{display:none!important}
-.boot{height:100vh}
-.mark{display:inline-flex}.mark svg{display:block}
-/* inloggen */
-#auth{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-.auth-side{background:#15161a;color:#eef0f3;padding:56px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
-.auth-side .mark svg{width:64px;height:64px}
-.auth-side h1{font-size:46px;line-height:1.06;font-weight:600;letter-spacing:-.03em;margin-top:40px;max-width:11ch}
-.auth-side p{color:#a6aab3;margin-top:16px;max-width:34ch;font-size:16px}
-.auth-apps{display:grid;grid-template-columns:repeat(4,40px);gap:10px}
-.auth-apps svg{width:40px;height:40px;display:block}
-.auth-main{display:flex;align-items:center;justify-content:center;padding:40px 28px}
-.auth-form{width:100%;max-width:360px}
-.auth-form h2{font-size:26px;font-weight:600;letter-spacing:-.02em}
-.auth-form .lead{color:var(--muted);margin:6px 0 26px}
-.field{display:block;margin-bottom:14px}
-.field span{display:block;font-size:13px;font-weight:500;margin-bottom:6px}
-.inp{width:100%;height:46px;padding:0 14px;background:var(--surface);border:1px solid var(--line);border-radius:11px;outline:none}
-.inp:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--soft)}
-.btn{height:46px;padding:0 18px;border-radius:11px;background:var(--ink);color:var(--bg);font-weight:600;display:inline-flex;align-items:center;justify-content:center}
-.btn:disabled{opacity:.55;cursor:default}
-.full{width:100%}
-.switch{margin-top:18px;font-size:14px;color:var(--muted)}
-.switch button{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px}
-.msg{font-size:14px;margin-top:14px;min-height:20px;color:var(--danger)}
-.msg.ok{color:var(--ok)}
-/* startscherm */
-#home{height:100vh;display:grid;grid-template-columns:372px minmax(0,1fr);gap:18px;padding:18px}
-.side{display:flex;flex-direction:column;min-height:0;gap:12px}
-.brand{display:flex;align-items:center;gap:10px;padding:4px 6px}
-.brand .mark svg{width:32px;height:32px}
-.word{font-size:18px;font-weight:600;letter-spacing:-.015em}
-.apps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.app{position:relative;display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:color-mix(in srgb,var(--c) 9%,var(--surface));border:1px solid color-mix(in srgb,var(--c) 18%,var(--line));transition:border-color .15s,background .15s}
-.app:hover{border-color:color-mix(in srgb,var(--c) 55%,var(--line));background:color-mix(in srgb,var(--c) 14%,var(--surface))}
-.app svg{width:46px;height:46px;flex:0 0 auto;display:block;border-radius:12px}
-[data-theme=dark] .app svg{box-shadow:0 0 0 1px #33353b}
-.app div{min-width:0}
-.app b{display:block;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.app span{display:block;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.app .plus{position:absolute;top:7px;right:7px;width:26px;height:26px;border-radius:8px;background:var(--surface);border:1px solid var(--line);font-size:16px;line-height:1;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .15s}
-.app:hover .plus,.app .plus:focus-visible{opacity:1}
-.app .plus:hover{border-color:var(--ink)}
-.panel{flex:1;min-height:260px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:16px;overflow-y:auto}
-.panel .date{color:var(--muted);font-size:13px}
-.panel h1{font-size:25px;line-height:1.15;font-weight:600;letter-spacing:-.025em;margin-top:1px}
-.quad{display:inline-grid;grid-template-columns:1fr 1fr;gap:.06em;width:.34em;height:.34em;margin-left:.06em;vertical-align:baseline}
-.quad i{border-radius:.05em}
-.search{position:relative}
-.search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted)}
-.search input{width:100%;height:42px;padding:0 38px 0 38px;font-size:14px;background:var(--bg);border:1px solid transparent;border-radius:11px;outline:none}
-.search input:focus{border-color:var(--ink);background:var(--surface)}
-.search kbd{position:absolute;right:11px;top:50%;transform:translateY(-50%);font:inherit;font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:0 6px}
-.ph{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:6px}
-.ph a{font-weight:500;color:var(--muted);font-size:12px}
-.ph a:hover{color:var(--ink)}
-.todo{display:flex;flex-direction:column;gap:1px}
-.td{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 6px;border-radius:9px}
-.td:hover{background:var(--hover)}
-.td .tick{width:18px;height:18px;border-radius:5px;border:2px solid #9775fa;display:flex;align-items:center;justify-content:center}
-.td .tick:hover{background:rgba(151,117,250,.15)}
-.td.done .tick{background:#7048e8;border-color:#7048e8}
-.td.done .tick::after{content:'';width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
-.td span{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.td.done span{text-decoration:line-through;color:var(--muted)}
-.td em{font-style:normal;font-size:12px;color:var(--muted);white-space:nowrap}
-.td.late em{color:var(--danger);font-weight:600}
-.nothing{font-size:13px;color:var(--muted);padding:4px 6px}
-.favs{display:flex;flex-direction:column;gap:1px}
-.fav{display:flex;align-items:center;gap:10px;padding:7px 6px;border-radius:9px;font-size:14px;text-align:left;width:100%}
-.fav:hover{background:var(--hover)}
-.fav svg{width:22px;height:22px;flex:0 0 auto;display:block;border-radius:6px}
-.fav span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.acct{margin-top:auto;border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:10px}
-.who{display:flex;align-items:center;gap:11px}
-.avatar{width:38px;height:38px;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:600;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
-[data-theme=dark] .avatar{background:#3b6cff;color:#fff}
-.who div{min-width:0}
-.who b{display:block;font-weight:600;font-size:14px}
-.who div span{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.links{display:flex;flex-wrap:wrap;gap:4px 14px}
-.links button{font-size:13px;color:var(--muted)}
-.links button:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
-.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:var(--bg);border-radius:9px;padding:3px}
-.seg button{padding:5px 0;border-radius:7px;font-size:12px;color:var(--muted)}
-.seg button.on{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
-.main{min-width:0;min-height:0;background:var(--surface);border:1px solid var(--line);border-radius:22px;display:flex;flex-direction:column;overflow:hidden}
-.mhead{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 26px 14px;flex-wrap:wrap}
-.mhead h2{font-size:23px;font-weight:600;letter-spacing:-.02em}
-.tabs{display:flex;gap:2px;flex-wrap:wrap;background:var(--bg);padding:3px;border-radius:10px}
-.tabs button{font-size:13px;color:var(--muted);padding:6px 11px;border-radius:8px;display:flex;align-items:center;gap:6px}
-.tabs button i{width:8px;height:8px;border-radius:2px}
-.tabs button:hover{color:var(--ink)}
-.tabs button.on{color:var(--ink);font-weight:600;background:var(--surface);box-shadow:0 1px 2px rgba(0,0,0,.08)}
-.list{flex:1;overflow-y:auto;padding:0 14px 14px}
-.row{display:grid;grid-template-columns:minmax(0,1fr) 150px 130px;gap:16px;align-items:center;padding:10px 12px;border-radius:11px;width:100%;text-align:left}
-.row.head{font-size:12px;color:var(--muted);position:sticky;top:0;background:var(--surface);border-radius:0;border-bottom:1px solid var(--line);cursor:default;z-index:1}
-button.row:hover{background:var(--hover)}
-.row .n{display:flex;align-items:center;gap:12px;min-width:0}
-.row .n svg{width:32px;height:32px;flex:0 0 auto;display:block;border-radius:9px}
-[data-theme=dark] .row .n svg,[data-theme=dark] .fav svg,[data-theme=dark] .brand svg{box-shadow:0 0 0 1px #33353b;border-radius:22%}
-.row .n span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
-.row .a{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:7px}
-.row .a i{width:8px;height:8px;border-radius:2px;flex:0 0 auto}
-.row .d{font-size:13px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
-.badge{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:0 6px;margin-left:8px;font-style:normal;flex:0 0 auto}
-.empty{padding:70px 18px;text-align:center;color:var(--muted)}
-.empty b{display:block;color:var(--ink);font-weight:600;margin-bottom:2px;font-size:16px}
-.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:50}
-@media(max-width:900px){
-#auth{grid-template-columns:1fr}
-.auth-side{padding:32px 28px}
-.auth-side h1{font-size:32px;margin-top:24px}
-.auth-apps{margin-top:24px;grid-template-columns:repeat(8,34px)}
-.auth-apps svg{width:34px;height:34px}
-#home{height:auto;min-height:100vh;grid-template-columns:1fr;padding:12px}
-.apps{grid-template-columns:repeat(4,minmax(0,1fr))}
-.app{flex-direction:column;text-align:center;padding:12px 6px;gap:8px}
-.app div{width:100%}
-.panel{flex:none}
-.main{min-height:70vh}
-}
-@media(max-width:560px){
-.apps{grid-template-columns:repeat(2,minmax(0,1fr))}
-.app{flex-direction:row;text-align:left;padding:10px}
-.app .plus{opacity:1}
-.app{padding-right:40px;gap:9px}
-.app svg{width:38px;height:38px}
-.row{grid-template-columns:minmax(0,1fr) 96px}
-.row .a{display:none}
-.mhead{padding:18px 14px 10px}
-.list{padding:0 4px 8px}
-}
-</style>
-</head>
-<body>
-<div class="boot" id="boot"></div>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
-
-<div id="auth" class="hidden">
-  <aside class="auth-side">
-    <div>
-      <span class="mark"><svg><use href="#i-office"/></svg></span>
-      <h1>Al je werk op één plek.</h1>
-      <p>Documenten, spreadsheets, presentaties, notities, planning, formulieren, tekeningen en bestanden. Met één account.</p>
-    </div>
-    <div class="auth-apps" id="authApps" aria-hidden="true"></div>
-  </aside>
-  <main class="auth-main">
-    <form class="auth-form" id="authForm">
-      <h2 id="authTitle">Inloggen</h2>
-      <p class="lead" id="authLead">Welkom terug bij jf.office.</p>
-      <label class="field"><span>E-mailadres</span><input class="inp" type="email" id="email" required autocomplete="email"></label>
-      <label class="field"><span>Wachtwoord</span><input class="inp" type="password" id="password" required autocomplete="current-password"></label>
-      <button class="btn full" id="authSubmit" type="submit">Inloggen</button>
-      <div class="msg" id="authMsg"></div>
-      <p class="switch"><span id="switchText">Nog geen account?</span> <button type="button" id="switchBtn">Account maken</button></p>
-      <p class="switch"><button type="button" id="forgot">Wachtwoord vergeten</button></p>
-    </form>
-  </main>
-</div>
-
-<div id="home" class="hidden">
-  <aside class="side">
-    <a href="./" class="brand"><span class="mark"><svg><use href="#i-office"/></svg></span><span class="word">jf.office</span></a>
-    <nav class="apps" id="apps" aria-label="Apps"></nav>
-    <section class="panel">
-      <div><p class="date" id="today"></p><h1 id="hello">Hallo<span class="quad" aria-hidden="true"><i style="background:#3b6cff"></i><i style="background:#2f9e44"></i><i style="background:#fab005"></i><i style="background:#e03131"></i></span></h1></div>
-      <div class="search">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input id="search" placeholder="Zoek in al je bestanden" aria-label="Zoek in al je bestanden">
-        <kbd>/</kbd>
-      </div>
-      <div><div class="ph">Vandaag <a href="../jf-planner/">Planner openen</a></div><div class="todo" id="todo"><div class="nothing">Laden...</div></div></div>
-      <div id="favWrap" class="hidden"><div class="ph">Favorieten</div><div class="favs" id="favs"></div></div>
-      <div class="acct">
-        <div class="who"><span class="avatar" id="avatar">J</span><div><b id="whoName"></b><span id="whoMail"></span></div></div>
-        <div class="seg" id="themeSeg" aria-label="Weergave"><button data-t="auto">Systeem</button><button data-t="light">Licht</button><button data-t="dark">Donker</button></div>
-        <div class="links"><button id="nameBtn">Naam wijzigen</button><button id="pwBtn">Wachtwoord wijzigen</button><button id="logout">Uitloggen</button></div>
-      </div>
-    </section>
-  </aside>
-  <section class="main">
-    <div class="mhead"><h2>Recent</h2><div class="tabs" id="tabs"></div></div>
-    <div class="list" id="files"><div class="empty">Bestanden laden</div></div>
-  </section>
-</div>
-
-<script>
-const SUPABASE_URL = 'https://azzhruqhvmxqwsyatlju.supabase.co';
-const $ = id => document.getElementById(id);
-const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const ICONS = {
-  office: ['0 0 512 512', '<rect width="512" height="512" rx="116" fill="#15161a"/><g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path d="M161 196V318Q161 384 96 384" stroke-width="52"/><path d="M271 384V200Q271 130 341 130" stroke-width="52"/><path d="M224 226H330" stroke-width="44"/></g><circle cx="161" cy="128" r="28" fill="#fff"/><rect x="356" y="322" width="44" height="44" rx="11" fill="#3b6cff"/><rect x="406" y="322" width="44" height="44" rx="11" fill="#2f9e44"/><rect x="356" y="372" width="44" height="44" rx="11" fill="#fab005"/><rect x="406" y="372" width="44" height="44" rx="11" fill="#e03131"/>'],
-  pages: ['60 50 200 200', '<rect x="60" y="50" width="200" height="200" rx="44" fill="#15161a"/><path d="M105 86q0-6 6-6h74l30 30v109q0 6-6 6h-98q-6 0-6-6z" fill="#fff"/><path d="M185 80v24q0 6 6 6h24z" fill="#9db4ff"/><text x="120" y="150" font-size="46" font-weight="700" font-family="system-ui,sans-serif" fill="#111">jf<tspan fill="#3b6cff">.</tspan></text><rect x="120" y="170" width="80" height="7" rx="3.5" fill="#3b6cff"/><rect x="120" y="186" width="64" height="7" rx="3.5" fill="#c9d5ff"/><rect x="120" y="202" width="72" height="7" rx="3.5" fill="#c9d5ff"/>'],
-  cells: ['70 155 200 200', '<rect x="70" y="155" width="200" height="200" rx="44" fill="#15161a"/><rect x="102" y="187" width="136" height="136" rx="10" fill="#fff"/><path d="M102 197q0-10 10-10h116q10 0 10 10v24h-136z" fill="#2f9e44"/><text x="114" y="214" font-size="22" font-weight="700" font-family="system-ui,sans-serif" fill="#fff">jf.</text><path d="M102 313v-92h30v102h-20q-10 0-10-10z" fill="#d3f9d8"/><line x1="132" y1="221" x2="132" y2="323" stroke="#b2dfbd" stroke-width="2"/><line x1="185" y1="221" x2="185" y2="323" stroke="#b2dfbd" stroke-width="2"/><line x1="102" y1="255" x2="238" y2="255" stroke="#b2dfbd" stroke-width="2"/><line x1="102" y1="289" x2="238" y2="289" stroke="#b2dfbd" stroke-width="2"/><rect x="133" y="256" width="51" height="32" fill="#e6f7ea" stroke="#2f9e44" stroke-width="3"/><rect x="194" y="236" width="34" height="7" rx="3.5" fill="#2f9e44"/>'],
-  pres: ['190 105 300 300', '<rect x="190" y="105" width="300" height="300" rx="66" fill="#15161a"/><rect x="220" y="150" width="240" height="140" rx="10" fill="#fff"/><path d="M220 160q0-10 10-10h220q10 0 10 10v4h-240z" fill="#fab005"/><text x="238" y="212" font-size="40" font-weight="700" font-family="system-ui,sans-serif" fill="#111">jf<tspan fill="#f59f00">.</tspan></text><rect x="238" y="230" width="90" height="8" rx="4" fill="#fab005"/><rect x="238" y="248" width="70" height="8" rx="4" fill="#ffe8a3"/><rect x="372" y="242" width="16" height="34" rx="3" fill="#ffe066"/><rect x="394" y="222" width="16" height="54" rx="3" fill="#fcc419"/><rect x="416" y="200" width="16" height="76" rx="3" fill="#f59f00"/><rect x="220" y="314" width="66" height="40" rx="6" fill="#3a3a40"/><rect x="307" y="314" width="66" height="40" rx="6" fill="#fff" stroke="#fab005" stroke-width="4"/><rect x="394" y="314" width="66" height="40" rx="6" fill="#3a3a40"/>'],
-  notes: ['420 40 220 220', '<rect x="420" y="40" width="220" height="220" rx="48" fill="#15161a"/><rect x="462" y="74" width="128" height="152" rx="10" fill="#fff"/><rect x="588" y="88" width="18" height="24" rx="5" fill="#e03131"/><rect x="588" y="118" width="18" height="24" rx="5" fill="#ff8787"/><rect x="588" y="148" width="18" height="24" rx="5" fill="#ffc9c9"/><rect x="452" y="92" width="20" height="9" rx="4.5" fill="#e03131"/><rect x="452" y="120" width="20" height="9" rx="4.5" fill="#e03131"/><rect x="452" y="148" width="20" height="9" rx="4.5" fill="#e03131"/><rect x="452" y="176" width="20" height="9" rx="4.5" fill="#e03131"/><rect x="452" y="204" width="20" height="9" rx="4.5" fill="#e03131"/><text x="482" y="117" font-size="30" font-weight="700" font-family="system-ui,sans-serif" fill="#111">jf<tspan fill="#e03131">.</tspan></text><rect x="482" y="132" width="86" height="6" rx="3" fill="#e03131"/><rect x="482" y="152" width="15" height="15" rx="3" fill="none" stroke="#e03131" stroke-width="3"/><polyline points="485,159 489,163 495,155" fill="none" stroke="#e03131" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="505" y="156" width="62" height="6" rx="3" fill="#ffc9c9"/><rect x="482" y="178" width="15" height="15" rx="3" fill="none" stroke="#e03131" stroke-width="3"/><rect x="505" y="182" width="50" height="6" rx="3" fill="#ffc9c9"/>'],
-  planner: ['40 40 220 220', '<rect x="40" y="40" width="220" height="220" rx="48" fill="#15161a"/><rect x="78" y="80" width="144" height="146" rx="12" fill="#fff"/><path d="M78 92q0-12 12-12h120q12 0 12 12v20H78z" fill="#7048e8"/><rect x="104" y="68" width="10" height="26" rx="5" fill="#d0bfff"/><rect x="186" y="68" width="10" height="26" rx="5" fill="#d0bfff"/><text x="90" y="106" font-size="20" font-weight="700" font-family="system-ui,sans-serif" fill="#fff">jf<tspan fill="#d0bfff">.</tspan></text><g fill="#e5dbff"><rect x="92" y="124" width="22" height="18" rx="4"/><rect x="120" y="124" width="22" height="18" rx="4"/><rect x="148" y="124" width="22" height="18" rx="4"/><rect x="176" y="124" width="22" height="18" rx="4"/><rect x="92" y="150" width="22" height="18" rx="4"/><rect x="148" y="150" width="22" height="18" rx="4"/><rect x="176" y="150" width="22" height="18" rx="4"/><rect x="92" y="176" width="22" height="18" rx="4"/><rect x="120" y="176" width="22" height="18" rx="4"/><rect x="148" y="176" width="22" height="18" rx="4"/></g><rect x="120" y="150" width="22" height="18" rx="4" fill="#7048e8"/><rect x="176" y="176" width="22" height="18" rx="4" fill="#ffd8a8"/><rect x="92" y="204" width="70" height="7" rx="3.5" fill="#7048e8"/>'],
-  forms: ['420 40 220 220', '<rect x="420" y="40" width="220" height="220" rx="48" fill="#15161a"/><rect x="462" y="70" width="136" height="160" rx="12" fill="#fff"/><path d="M462 82q0-12 12-12h112q12 0 12 12v18H462z" fill="#f76707"/><text x="474" y="93" font-size="20" font-weight="700" font-family="system-ui,sans-serif" fill="#fff">jf<tspan fill="#ffd8a8">.</tspan></text><rect x="476" y="114" width="78" height="7" rx="3.5" fill="#15161a" opacity=".75"/><circle cx="484" cy="140" r="8" fill="none" stroke="#f76707" stroke-width="3"/><circle cx="484" cy="140" r="4" fill="#f76707"/><rect x="498" y="137" width="62" height="6" rx="3" fill="#ffd8a8"/><circle cx="484" cy="164" r="8" fill="none" stroke="#f76707" stroke-width="3"/><rect x="498" y="161" width="48" height="6" rx="3" fill="#ffe8cc"/><rect x="476" y="182" width="108" height="14" rx="4" fill="none" stroke="#ffd8a8" stroke-width="2.5"/><rect x="476" y="206" width="54" height="14" rx="7" fill="#f76707"/>'],
-  draw: ['40 40 220 220', '<rect x="40" y="40" width="220" height="220" rx="48" fill="#15161a"/><rect x="72" y="72" width="156" height="156" rx="14" fill="#fff"/><text x="86" y="104" font-size="24" font-weight="700" font-family="system-ui,sans-serif" fill="#15161a">jf<tspan fill="#e64980">.</tspan></text><path d="M88 190C104 150 124 210 140 168S172 140 182 160" fill="none" stroke="#e64980" stroke-width="7" stroke-linecap="round"/><circle cx="186" cy="104" r="18" fill="none" stroke="#e64980" stroke-width="5"/><rect x="150" y="176" width="54" height="40" rx="5" fill="#ffe066" transform="rotate(-6 177 196)"/><path d="M98 132L136 132" stroke="#15161a" stroke-width="4" stroke-linecap="round"/><path d="M128 124L138 132L128 140" fill="none" stroke="#15161a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'],
-  drive: ['420 40 220 220', '<rect x="420" y="40" width="220" height="220" rx="48" fill="#15161a"/><path d="M454 102q0-12 12-12h40q8 0 12 6l8 10h64q12 0 12 12v88q0 12-12 12H466q-12 0-12-12z" fill="#fff"/><path d="M454 102q0-12 12-12h40q8 0 12 6l8 10h-72z" fill="#0ca678"/><text x="468" y="140" font-size="24" font-weight="700" font-family="system-ui,sans-serif" fill="#15161a">jf<tspan fill="#0ca678">.</tspan></text><path d="M538 196h44a16 16 0 0 0 2-32 22 22 0 0 0-42-6 14 14 0 0 0-4 38z" fill="#c3fae8"/><path d="M560 188v-24M550 172l10-10 10 10" fill="none" stroke="#0ca678" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="468" y="160" width="46" height="6" rx="3" fill="#96f2d7"/><rect x="468" y="174" width="34" height="6" rx="3" fill="#c3fae8"/>']
-};
-$('defs').innerHTML = Object.keys(ICONS).map(k => '<symbol id="i-' + k + '" viewBox="' + ICONS[k][0] + '">' + ICONS[k][1] + '</symbol>').join('');
-const ico = k => '<svg><use href="#i-' + k + '"/></svg>';
-
-/* Apps: table = tabel met bestanden (voor recent en tellen), make = hoe "+" een nieuw bestand maakt */
-const APPS = [
-  { key: 'pages', name: 'jf.pages', url: '../jf-pages/', color: '#3b6cff', table: 'documents', last: 'jf-last', one: 'document', many: 'documenten', tab: 'Documenten', make: { title: 'Naamloos document', content: '' } },
-  { key: 'cells', name: 'jf.cells', url: '../jf-cells/', color: '#2f9e44', table: 'workbooks', last: 'jf-cells-last', one: 'spreadsheet', many: 'spreadsheets', tab: 'Spreadsheets', make: { title: 'Naamloos werkboek', data: {} } },
-  { key: 'pres', name: 'jf.presentations', url: '../jf-presentations/', color: '#f59f00', table: 'presentations', last: 'jf-pres-last', one: 'presentatie', many: 'presentaties', tab: 'Presentaties', make: { title: 'Naamloze presentatie', data: {} } },
-  { key: 'notes', name: 'jf.notes', url: '../jf-notes/', color: '#e03131', table: 'notebooks', last: 'jf-notes-last', one: 'notitieblok', many: 'notitieblokken', tab: 'Notities', make: { title: 'Nieuw notitieblok', data: {} } },
-  { key: 'planner', name: 'jf.planner', url: '../jf-planner/', color: '#7048e8', label: 'Agenda en huiswerk' },
-  { key: 'forms', name: 'jf.forms', url: '../jf-forms/', color: '#f76707', table: 'forms', last: 'jf-forms-last', one: 'formulier', many: 'formulieren', tab: 'Formulieren', make: { title: 'Naamloos formulier', data: {} } },
-  { key: 'draw', name: 'jf.draw', url: '../jf-draw/', color: '#e64980', table: 'drawings', last: 'jf-draw-last', one: 'tekening', many: 'tekeningen', tab: 'Tekeningen', make: { title: 'Naamloze tekening', data: {} } },
-  { key: 'drive', name: 'jf.drive', url: '../jf-drive/', color: '#0ca678', label: 'Je bestanden' }
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>jf.office</title><link rel="icon" href="../jf-office/office.svg"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;700&family=IBM+Plex+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="../jf-office/core.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><style>.brand{display:flex;align-items:center;gap:var(--s12)}.brand img{width:32px;height:32px;display:block}
+.wm{font-size:var(--t17);font-weight:700}.wm span{color:var(--soft);font-weight:500}
+.top{display:flex;align-items:center;padding:var(--s24) var(--s64);max-width:1216px}
+.acc{margin-left:auto;display:flex;align-items:center;gap:var(--s12);font-size:var(--t15);font-weight:500;padding:var(--s4) var(--s4) var(--s4) var(--s12);border-radius:24px}
+.acc:hover{background:var(--tool)}
+.wrap{max-width:1216px;padding:var(--s32) var(--s64) var(--s64)}
+.apps{display:flex;gap:var(--s48);flex-wrap:wrap}
+.app{display:flex;flex-direction:column;gap:var(--s8);width:112px;border-radius:16px}
+.app img{width:96px;height:96px;filter:drop-shadow(0 6px 10px rgba(22,23,26,.16));transition:transform .15s}
+.app:hover img{transform:translateY(-2px)}
+.app b{font-size:var(--t13);font-weight:500}.app small{font-size:var(--t11);color:var(--soft);margin-top:-4px}
+.lh{display:flex;align-items:baseline;gap:var(--s12);margin:var(--s64) 0 var(--s16)}
+.lh h2{font-size:var(--t22);font-weight:700}.lh .cnt{color:var(--soft);font-size:var(--t13)}
+.list{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.row{display:flex;align-items:center;gap:var(--s16);padding:var(--s12) var(--s16);border-top:1px solid var(--line);cursor:pointer}
+.row:first-child{border-top:0}.row:hover{background:#fbfaf8}
+.row img{width:20px;height:20px}
+.row .n{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .star{color:#e5a400;display:flex}
+.row .d{font-size:var(--t13);color:var(--soft);width:136px}
+.row .ib{width:32px;height:32px}
+.sk{background:#ecebe7;border-radius:4px}
+.skr{display:flex;gap:var(--s16);align-items:center;padding:var(--s16);border-top:1px solid var(--line)}.skr:first-child{border:0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:var(--s32)}
+/* auth */
+.auth{min-height:100%;display:flex;align-items:center;padding:var(--s64)}
+.authbox{width:400px;display:flex;flex-direction:column;gap:var(--s16)}
+.authbox h1{font-size:var(--t40);font-weight:700;letter-spacing:-.02em;margin-top:var(--s32)}
+.authbox .sub{color:var(--soft);line-height:1.5}
+.authbox form{display:flex;flex-direction:column;gap:var(--s16);margin-top:var(--s8)}
+.btn.big{height:44px;font-size:var(--t15)}
+.msg{font-size:var(--t13);color:var(--red);min-height:0}.msg.ok{color:#1f8a4c}
+.alt{display:flex;justify-content:space-between;font-size:var(--t13);color:var(--soft)}
+.alt button:hover{color:var(--ink);text-decoration:underline}
+.trash .row{cursor:default}
+@media (max-width:700px){.top,.wrap{padding-left:var(--s16);padding-right:var(--s16)}.apps{gap:var(--s16)}.app{width:72px}.app img{width:64px;height:64px}.row .d{display:none}.auth{padding:var(--s16)}}
+</style></head><body style="--acc:#16171a"><script src="../jf-office/sprite.js"></script><div class="boot" id="boot"><div class="sk"><i></i></div></div><div id="auth" class="auth hidden"><div class="authbox"><div class="brand"><img alt="" src="../jf-office/office.svg"><span class="wm">jf.<span>office</span></span></div><h1 id="aTitle">Log in</h1><p id="aSub" class="sub">Met je jf-account open je jf.pages, jf.cells, jf.presentations en jf.notes.</p><form id="aForm"><label class="field" id="fName">Je naam<input id="aName" autocomplete="name"></label><label class="field" id="fMail">E-mailadres<input id="aMail" type="email" autocomplete="email" required></label><label class="field" id="fPass">Wachtwoord<input id="aPass" type="password" autocomplete="current-password" minlength="6" required></label><p class="msg" id="aMsg"></p><button class="btn pri big" id="aBtn" type="submit">Log in</button></form><div class="alt"><button id="aSwitch">Nog geen account? Maak er een</button><button id="aForgot">Wachtwoord vergeten?</button></div></div></div><div id="main" class="hidden"><div class="top"><div class="brand"><img alt="" src="../jf-office/office.svg"><span class="wm">jf.<span>office</span></span></div><button class="acc" id="acc" data-pop="1"><span id="accName"></span><span class="av" id="accAv"></span></button></div><div class="wrap"><div class="apps"><a class="app" href="../jf-pages/?new=1" title="Nieuw document"><img alt="" src="../jf-office/pages.svg"><b>jf.pages</b><small>Nieuw document</small></a><a class="app" href="../jf-cells/?new=1" title="Nieuwe spreadsheet"><img alt="" src="../jf-office/cells.svg"><b>jf.cells</b><small>Nieuwe spreadsheet</small></a><a class="app" href="../jf-presentations/?new=1" title="Nieuwe presentatie"><img alt="" src="../jf-office/pres.svg"><b>jf.presentations</b><small>Nieuwe presentatie</small></a><a class="app" href="../jf-notes/?new=1" title="Nieuwe notitie"><img alt="" src="../jf-office/notes.svg"><b>jf.notes</b><small>Nieuwe notitie</small></a></div><div class="lh"><h2>Jouw bestanden</h2><span class="cnt" id="cnt"></span></div><div id="files"></div></div></div><script src="../jf-office/core.js"></script><script>var KINDS = [
+  { table: 'documents', path: '../jf-pages/', icon: '../jf-office/pages.svg', noun: 'Document' },
+  { table: 'workbooks', path: '../jf-cells/', icon: '../jf-office/cells.svg', noun: 'Spreadsheet' },
+  { table: 'presentations', path: '../jf-presentations/', icon: '../jf-office/pres.svg', noun: 'Presentatie' },
+  { table: 'notebooks', path: '../jf-notes/', icon: '../jf-office/notes.svg', noun: 'Notitie' }
 ];
-let sb = null, user = null, started = false, mode = 'login', files = [], filter = 'all', counts = {}, loaded = false, plan = null;
-function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2300); }
-$('authApps').innerHTML = APPS.map(a => ico(a.key)).join('');
+var FIELDS = 'id,title,updated_at,created_at,pinned,deleted_at,is_public';
+var FILES = [];
+var mode = 'login';
 
-/* weergave */
-const mq = window.matchMedia('(prefers-color-scheme: dark)');
-function applyTheme() { const p = localStorage.getItem('jf-theme') || 'auto'; document.documentElement.dataset.theme = (p === 'dark' || (p === 'auto' && mq.matches)) ? 'dark' : 'light'; [...$('themeSeg').children].forEach(b => b.classList.toggle('on', b.dataset.t === p)); }
-$('themeSeg').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; localStorage.setItem('jf-theme', b.dataset.t); applyTheme(); });
-mq.addEventListener('change', applyTheme); window.addEventListener('storage', e => { if (e.key === 'jf-theme') applyTheme(); }); applyTheme();
+function setMsg(t, ok) { var m = $('aMsg'); m.textContent = t || ''; m.classList.toggle('ok', !!ok); }
+function authMode(m) {
+  mode = m; setMsg('');
+  var title = { login: 'Log in', signup: 'Maak een account', forgot: 'Wachtwoord vergeten', recover: 'Kies een nieuw wachtwoord' }[m];
+  var btn = { login: 'Log in', signup: 'Maak mijn account', forgot: 'Stuur de herstelmail', recover: 'Bewaar wachtwoord' }[m];
+  $('aTitle').textContent = title; $('aBtn').textContent = btn;
+  $('fName').classList.toggle('hidden', m !== 'signup');
+  $('fMail').classList.toggle('hidden', m === 'recover');
+  $('fPass').classList.toggle('hidden', m === 'forgot');
+  $('aMail').required = m !== 'recover'; $('aPass').required = m !== 'forgot';
+  $('aPass').autocomplete = m === 'login' ? 'current-password' : 'new-password';
+  $('aSwitch').textContent = m === 'login' ? 'Nog geen account? Maak er een' : 'Ik heb al een account';
+  $('aForgot').classList.toggle('hidden', m !== 'login');
+  $('aSub').textContent = m === 'forgot' ? 'Vul je e-mailadres in. Je krijgt een mail met een link om een nieuw wachtwoord te kiezen.' : m === 'recover' ? 'Kies een wachtwoord van minstens 6 tekens.' : 'Met je jf-account open je jf.pages, jf.cells, jf.presentations en jf.notes.';
+}
+function authErr(e) {
+  var m = (e && e.message || '').toLowerCase();
+  if (m.indexOf('invalid login') >= 0) return 'Dit e-mailadres en wachtwoord passen niet bij elkaar.';
+  if (m.indexOf('already') >= 0) return 'Er is al een account met dit e-mailadres. Log in.';
+  if (m.indexOf('password') >= 0) return 'Kies een wachtwoord van minstens 6 tekens.';
+  if (m.indexOf('rate') >= 0) return 'Te veel pogingen. Wacht een minuutje en probeer het opnieuw.';
+  return 'Dat lukte niet. Check je internet en probeer het opnieuw.';
+}
+function goNext() {
+  var n = new URLSearchParams(location.search).get('next');
+  if (n && n.indexOf(location.origin + '/') === 0) { location.href = n; return true; }
+  return false;
+}
+async function submitAuth(e) {
+  e.preventDefault(); setMsg(''); $('aBtn').disabled = true;
+  var mail = $('aMail').value.trim(), pass = $('aPass').value, r;
+  try {
+    if (mode === 'login') r = await sb.auth.signInWithPassword({ email: mail, password: pass });
+    else if (mode === 'signup') r = await sb.auth.signUp({ email: mail, password: pass, options: { data: { name: $('aName').value.trim() } } });
+    else if (mode === 'forgot') r = await sb.auth.resetPasswordForEmail(mail, { redirectTo: location.origin + location.pathname });
+    else r = await sb.auth.updateUser({ password: pass });
+  } catch (err) { r = { error: err }; }
+  $('aBtn').disabled = false;
+  if (r.error) return setMsg(authErr(r.error));
+  if (mode === 'forgot') return setMsg('Check je mail. Klik op de link om een nieuw wachtwoord te kiezen.', true);
+  if (mode === 'signup' && !(r.data && r.data.session)) {
+    var li = await sb.auth.signInWithPassword({ email: mail, password: pass });
+    if (li.error) return setMsg('Je account is gemaakt. Check je mail om hem te bevestigen en log dan in.', true);
+    r = li;
+  }
+  var s = await sb.auth.getSession(); user = s.data.session ? s.data.session.user : (r.data && r.data.user) || user;
+  if (mode === 'recover') toast('Je nieuwe wachtwoord is bewaard');
+  if (!goNext()) showMain();
+}
+function showAuth(m) { bootDone(); $('main').classList.add('hidden'); $('auth').classList.remove('hidden'); authMode(m || 'login'); }
 
-/* opstarten */
-async function getKey() {
-  try { const r = await fetch('../jf-pages/index.html', { cache: 'no-store' }); const t = await r.text(); const m = t.match(/const SUPABASE_KEY = '([^']+)'/); if (m && m[1].indexOf('PLAK_HIER') !== 0) { localStorage.setItem('jf-sb-key', m[1]); return m[1]; } } catch (e) {}
-  return localStorage.getItem('jf-sb-key');
+function showMain() {
+  bootDone(); $('auth').classList.add('hidden'); $('main').classList.remove('hidden');
+  $('accName').textContent = nameOf(user); $('accAv').textContent = nameOf(user).charAt(0).toUpperCase();
+  loadFiles();
 }
-async function init() {
-  const key = await getKey(); $('boot').remove();
-  if (!key || !window.supabase) { $('auth').classList.remove('hidden'); setMsg('Kon geen verbinding maken met de server. Ververs de pagina.'); $('authSubmit').disabled = true; return; }
-  sb = supabase.createClient(SUPABASE_URL, key);
-  sb.auth.onAuthStateChange((event, session) => setTimeout(() => { if (event === 'PASSWORD_RECOVERY') changePassword(); render(session); }, 0));
+function skeleton() {
+  var s = '<div class="list">';
+  [62, 48, 55, 40, 58].forEach(function (w) { s += '<div class="skr"><div class="sk" style="width:20px;height:20px"></div><div class="sk" style="height:12px;width:' + w + '%"></div><div class="sk" style="height:12px;width:96px;margin-left:auto"></div></div>'; });
+  return s + '</div>';
 }
-
-/* inloggen */
-function setMsg(t, ok) { const m = $('authMsg'); m.textContent = t || ''; m.className = 'msg' + (ok ? ' ok' : ''); }
-$('switchBtn').onclick = () => {
-  mode = mode === 'login' ? 'register' : 'login'; const reg = mode === 'register';
-  $('authTitle').textContent = reg ? 'Account maken' : 'Inloggen'; $('authLead').textContent = reg ? 'Eén account voor alle jf.tools.' : 'Welkom terug bij jf.office.';
-  $('authSubmit').textContent = reg ? 'Account maken' : 'Inloggen'; $('switchText').textContent = reg ? 'Heb je al een account?' : 'Nog geen account?';
-  $('switchBtn').textContent = reg ? 'Inloggen' : 'Account maken'; $('password').autocomplete = reg ? 'new-password' : 'current-password'; setMsg('');
-};
-function vertaal(m) {
-  m = String(m || '');
-  if (/failed to fetch|networkerror|load failed/i.test(m)) return 'Geen verbinding met de server. Check je internet of zet je adblocker voor deze site uit.';
-  if (/invalid login/i.test(m)) return 'Dit e-mailadres en wachtwoord horen niet bij elkaar.';
-  if (/already registered/i.test(m)) return 'Er bestaat al een account met dit e-mailadres. Log in.';
-  if (/not confirmed/i.test(m)) return 'Bevestig eerst je e-mailadres via de link in je inbox.';
-  if (/rate limit/i.test(m)) return 'Te veel pogingen. Wacht even en probeer het opnieuw.';
-  if (/should be different/i.test(m)) return 'Kies een ander wachtwoord dan je huidige.';
-  return m;
+async function fetchAll(trash) {
+  var res = await Promise.all(KINDS.map(function (k) {
+    var q = sb.from(k.table).select(FIELDS);
+    q = trash ? q.not('deleted_at', 'is', null) : q.is('deleted_at', null);
+    return q.order('updated_at', { ascending: false }).then(function (r) { return { k: k, r: r }; });
+  }));
+  var out = [], failed = 0;
+  res.forEach(function (x) { if (x.r.error) { failed++; return; } (x.r.data || []).forEach(function (row) { out.push({ k: x.k, row: row }); }); });
+  if (failed === KINDS.length) throw new Error('offline');
+  out.sort(function (a, b) { return new Date(b.row.updated_at) - new Date(a.row.updated_at); });
+  return out;
 }
-$('authForm').onsubmit = async e => {
-  e.preventDefault(); if (!sb) return;
-  const email = $('email').value.trim(), password = $('password').value;
-  if (password.length < 6) return setMsg('Gebruik een wachtwoord van minstens 6 tekens.');
-  $('authSubmit').disabled = true; let res;
-  try { res = mode === 'login' ? await sb.auth.signInWithPassword({ email, password }) : await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname } }); } catch (err) { res = { error: { message: String(err && err.message || err) } }; }
-  $('authSubmit').disabled = false;
-  if (res.error) return setMsg(vertaal(res.error.message));
-  if (mode === 'register' && !res.data.session) setMsg('Account gemaakt. Open de link in je e-mail om het te bevestigen.', true);
-};
-$('forgot').onclick = async () => { if (!sb) return; const email = $('email').value.trim(); if (!email) { $('email').focus(); return setMsg('Vul eerst je e-mailadres in.'); } const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname }); if (error) setMsg(vertaal(error.message)); else setMsg('We hebben een link gestuurd om je wachtwoord opnieuw in te stellen.', true); };
-async function changePassword() { const np = prompt('Nieuw wachtwoord (minstens 6 tekens):'); if (!np) return; if (np.length < 6) return alert('Gebruik een wachtwoord van minstens 6 tekens.'); const { error } = await sb.auth.updateUser({ password: np }); alert(error ? vertaal(error.message) : 'Je wachtwoord is gewijzigd.'); }
-$('pwBtn').onclick = changePassword;
-$('logout').onclick = () => sb.auth.signOut();
-$('nameBtn').onclick = async () => { const n = prompt('Hoe mogen we je noemen?', displayName()); if (n === null) return; const { data, error } = await sb.auth.updateUser({ data: { name: n.trim() } }); if (error) return alert(error.message); user = data.user; greet(); };
-
-/* startscherm */
-function displayName() { const n = user && user.user_metadata && user.user_metadata.name; if (n) return n; const p = ((user && user.email) || '').split('@')[0].replace(/[._\-0-9]+/g, ' ').trim().split(' ')[0] || ''; return p ? p[0].toUpperCase() + p.slice(1) : ''; }
-function render(session) {
-  const u = session && session.user ? session.user : null;
-  if (started && (u && u.id) === (user && user.id)) { if (u) user = u; return; }
-  started = true; user = u;
-  $('auth').classList.toggle('hidden', !!u); $('home').classList.toggle('hidden', !u);
-  if (!u) { $('password').value = ''; files = []; loaded = false; return; }
-  greet(); renderApps(); renderTabs(); loadAll();
-}
-function greet() {
-  const h = new Date().getHours(), part = h < 6 ? 'Goedenacht' : h < 12 ? 'Goedemorgen' : h < 18 ? 'Goedemiddag' : 'Goedenavond', n = displayName();
-  const h1 = $('hello'), quad = h1.querySelector('.quad'); h1.textContent = part + (n ? ', ' + n : ''); h1.append(quad);
-  const d = new Date().toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' }); $('today').textContent = d[0].toUpperCase() + d.slice(1);
-  $('avatar').textContent = (n || user.email || '?')[0].toUpperCase(); $('whoName').textContent = n || 'Jouw account'; $('whoMail').textContent = user.email;
-}
-function countText(a) {
-  if (a.key === 'planner') { if (!plan) return loaded ? 'Agenda en huiswerk' : '&nbsp;'; const open = todoList().filter(x => !x.done).length; return open ? open + ' voor vandaag' : 'Niks voor vandaag'; }
-  if (!a.table) return a.label; if (!loaded) return '&nbsp;'; const c = counts[a.key] || 0; return c ? c + ' ' + (c === 1 ? a.one : a.many) : 'Nog leeg';
-}
-function renderApps() { $('apps').innerHTML = APPS.map(a => '<a class="app" href="' + a.url + '" style="--c:' + a.color + '">' + ico(a.key) + '<div><b>' + a.name + '</b><span>' + countText(a) + '</span></div>' + (a.make ? '<button class="plus" data-new="' + a.key + '" title="Nieuw ' + a.one + '" aria-label="Nieuw ' + a.one + '">+</button>' : '') + '</a>').join(''); }
-$('apps').addEventListener('click', async e => {
-  const b = e.target.closest('[data-new]'); if (!b) return; e.preventDefault(); e.stopPropagation();
-  const a = APPS.find(x => x.key === b.dataset.new); b.disabled = true;
-  const { data, error } = await sb.from(a.table).insert(a.make).select('id').single();
-  if (error) { b.disabled = false; return toast('Maken lukte niet: ' + vertaal(error.message)); }
-  try { localStorage.setItem(a.last, data.id); } catch (x) {} location.href = a.url;
-});
-function renderTabs() { $('tabs').innerHTML = '<button data-f="all"' + (filter === 'all' ? ' class="on"' : '') + '>Alles</button>' + APPS.filter(a => a.table).map(a => '<button data-f="' + a.key + '"' + (filter === a.key ? ' class="on"' : '') + '><i style="background:' + a.color + '"></i>' + a.tab + '</button>').join(''); }
-$('tabs').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; filter = b.dataset.f; renderTabs(); renderFiles(); });
-async function loadAll() {
-  const tabs = APPS.filter(a => a.table);
-  const [res, pl] = await Promise.all([
-    Promise.all(tabs.map(a => sb.from(a.table).select('id,title,updated_at,pinned,is_public').is('deleted_at', null).order('updated_at', { ascending: false }).limit(200).then(r => ({ a, r })).catch(() => ({ a, r: { data: [] } })))),
-    sb.from('planners').select('data').eq('user_id', user.id).maybeSingle().then(r => r).catch(() => ({ data: null }))
-  ]);
-  files = []; res.forEach(({ a, r }) => { const rows = r.error ? [] : (r.data || []); counts[a.key] = rows.length; rows.forEach(d => files.push(Object.assign({ app: a }, d))); });
-  files.sort((x, y) => y.updated_at.localeCompare(x.updated_at));
-  plan = pl && pl.data ? pl.data.data || null : null;
-  loaded = true; renderApps(); renderFiles(); renderTodo();
-}
-const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-function todoList() {
-  if (!plan || !Array.isArray(plan.items)) return [];
-  const t = ymd(new Date()), dow = new Date().getDay(), out = [];
-  plan.items.forEach(i => {
-    if (!i.date) return;
-    if (!i.repeat || i.repeat === 'none') { if (i.date === t) out.push({ i, done: !!i.done, late: false }); else if (i.date < t && !i.done) out.push({ i, done: false, late: true }); }
-    else if (i.date <= t && (i.repeat === 'daily' || new Date(i.date + 'T12:00').getDay() === dow)) out.push({ i, done: (i.doneOn || []).indexOf(t) >= 0, late: false, rep: true });
-  });
-  return out.sort((a, b) => (b.late - a.late) || (a.done - b.done) || (a.i.time || '99').localeCompare(b.i.time || '99'));
-}
-function renderTodo() {
-  const l = todoList();
-  if (!plan) { $('todo').innerHTML = '<div class="nothing">Plan je huiswerk en toetsen in <a href="../jf-planner/" style="text-decoration:underline">jf.planner</a>.</div>'; return; }
-  if (!l.length) { $('todo').innerHTML = '<div class="nothing">Niks gepland voor vandaag.</div>'; return; }
-  $('todo').innerHTML = l.slice(0, 6).map(x => '<div class="td' + (x.done ? ' done' : '') + (x.late ? ' late' : '') + '" data-tid="' + esc(x.i.id) + '"><button class="tick" aria-label="Afvinken"></button><span>' + esc(x.i.title) + '</span><em>' + (x.late ? 'Te laat' : x.i.time || '') + '</em></div>').join('') + (l.length > 6 ? '<div class="nothing">en nog ' + (l.length - 6) + ' meer</div>' : '');
-}
-$('todo').addEventListener('click', async e => {
-  const b = e.target.closest('.tick'); if (!b) return; const row = b.closest('[data-tid]'), it = plan.items.find(x => x.id === row.dataset.tid); if (!it) return;
-  const t = ymd(new Date());
-  if (!it.repeat || it.repeat === 'none') it.done = !it.done; else { it.doneOn = it.doneOn || []; const k = it.doneOn.indexOf(t); if (k >= 0) it.doneOn.splice(k, 1); else it.doneOn.push(t); }
-  renderTodo(); renderApps();
-  const { error } = await sb.from('planners').update({ data: plan, updated_at: new Date().toISOString() }).eq('user_id', user.id);
-  if (error) toast('Opslaan lukte niet');
-});
-function when(s) {
-  const d = new Date(s), now = new Date(), t = d.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
-  if (d.toDateString() === now.toDateString()) return 'Vandaag ' + t;
-  const y = new Date(now); y.setDate(now.getDate() - 1); if (d.toDateString() === y.toDateString()) return 'Gisteren ' + t;
-  return d.toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: d.getFullYear() === now.getFullYear() ? undefined : 'numeric' });
+async function loadFiles() {
+  var box = $('files'); box.innerHTML = skeleton(); $('cnt').textContent = '';
+  try { FILES = await fetchAll(false); } catch (e) {
+    box.innerHTML = '<div class="panel"><div class="state err"><div class="ico">' + ic('info') + '</div><h3>Je bestanden laden niet</h3><p>Check je internet en probeer het opnieuw. Niks is kwijt.</p><button class="btn pri" id="retry">' + ic('restore', 1) + 'Probeer opnieuw</button></div></div>';
+    $('retry').onclick = loadFiles; return;
+  }
+  renderFiles();
 }
 function renderFiles() {
-  const q = $('search').value.trim().toLowerCase();
-  const list = files.filter(f => (filter === 'all' || f.app.key === filter) && (!q || (f.title || '').toLowerCase().includes(q)));
-  const shown = q ? list : list.slice(0, 40);
-  if (!shown.length) {
-    const a = APPS.find(x => x.key === filter);
-    $('files').innerHTML = '<div class="empty">' + (q ? '<b>Niets gevonden</b>Geen bestand heeft "' + esc(q) + '" in de naam.' : !files.length ? '<b>Je hebt nog geen bestanden</b>Kies links een app, of klik op de + bij een app om meteen iets nieuws te maken.' : '<b>Nog geen ' + a.many + '</b>Klik op de + bij ' + a.name + ' om er een te maken.') + '</div>';
-  } else $('files').innerHTML = '<div class="row head"><span>Naam</span><span class="a">App</span><span class="d">Bewerkt</span></div>' + shown.map(f => '<button class="row" data-app="' + f.app.key + '" data-id="' + f.id + '"><span class="n">' + ico(f.app.key) + '<span>' + esc(f.title || 'Naamloos') + '</span>' + (f.is_public ? '<em class="badge">gedeeld</em>' : '') + '</span><span class="a"><i style="background:' + f.app.color + '"></i>' + f.app.name + '</span><span class="d">' + when(f.updated_at) + '</span></button>').join('');
-  const favs = files.filter(f => f.pinned).slice(0, 8);
-  $('favWrap').classList.toggle('hidden', !favs.length || !!q);
-  $('favs').innerHTML = favs.map(f => '<button class="fav" data-app="' + f.app.key + '" data-id="' + f.id + '">' + ico(f.app.key) + '<span>' + esc(f.title || 'Naamloos') + '</span></button>').join('');
+  var box = $('files');
+  $('cnt').textContent = FILES.length ? FILES.length + (FILES.length === 1 ? ' bestand' : ' bestanden') : '';
+  if (!FILES.length) {
+    box.innerHTML = '<div class="panel"><div class="state"><div class="ico">' + ic('edit') + '</div><h3>Je hebt nog niks gemaakt</h3><p>Klik op een van de vier apps hierboven. Wat je maakt komt hier te staan, nieuwste bovenaan.</p></div></div>';
+    return;
+  }
+  var list = h('div', 'list');
+  var sorted = FILES.slice().sort(function (a, b) { return (b.row.pinned ? 1 : 0) - (a.row.pinned ? 1 : 0); });
+  sorted.forEach(function (f) {
+    var row = h('div', 'row', '<img alt="" src="' + f.k.icon + '"><span class="n">' + esc(f.row.title || f.k.noun + ' zonder naam') + '</span>' + (f.row.pinned ? '<span class="star" title="Met ster">' + ic('star', 1) + '</span>' : '') + '<span class="d">' + esc(when(f.row.updated_at)) + '</span><button class="ib" title="Meer" data-pop="1">' + ic('more', 1) + '</button>');
+    row.title = f.k.noun;
+    row.onclick = function (e) { if (e.target.closest('.ib')) return; location.href = f.k.path + '?id=' + f.row.id; };
+    row.querySelector('.ib').onclick = function (e) { e.stopPropagation(); rowMenu(this, f); };
+    list.appendChild(row);
+  });
+  box.innerHTML = ''; box.appendChild(list);
 }
-function openFile(key, id) { const a = APPS.find(x => x.key === key); if (!a) return; try { localStorage.setItem(a.last, id); } catch (e) {} location.href = a.url; }
-document.addEventListener('click', e => { const f = e.target.closest('button[data-id][data-app]'); if (f) openFile(f.dataset.app, f.dataset.id); });
-$('search').addEventListener('input', renderFiles);
-$('search').addEventListener('keydown', e => { if (e.key === 'Enter') { const f = $('files').querySelector('button.row'); if (f) openFile(f.dataset.app, f.dataset.id); } if (e.key === 'Escape') { $('search').value = ''; renderFiles(); $('search').blur(); } });
-document.addEventListener('keydown', e => { if (e.key === '/' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && user) { e.preventDefault(); $('search').focus(); } });
-window.addEventListener('focus', () => { if (user && sb) loadAll(); });
-init();
-</script>
-</body>
-</html>
+function rowMenu(btn, f) {
+  popMenu(btn, [
+    { t: 'Openen', ic: 'arrowr', fn: function () { location.href = f.k.path + '?id=' + f.row.id; } },
+    { t: 'Openen in nieuw tabblad', ic: 'copy', fn: function () { window.open(f.k.path + '?id=' + f.row.id, '_blank'); } },
+    '-',
+    { t: 'Naam wijzigen', ic: 'edit', fn: async function () {
+      var n = await promptBox('Naam wijzigen', 'Nieuwe naam', f.row.title, 'Bewaar naam'); if (!n) return;
+      var r = await sb.from(f.k.table).update({ title: n.slice(0, 200) }).eq('id', f.row.id);
+      if (r.error) return toast('De naam wijzigen lukte niet. Probeer het opnieuw.');
+      f.row.title = n; renderFiles();
+    } },
+    { t: f.row.pinned ? 'Ster weghalen' : 'Met ster bovenaan zetten', ic: 'star', fn: async function () {
+      var r = await sb.from(f.k.table).update({ pinned: !f.row.pinned }).eq('id', f.row.id);
+      if (r.error) return toast('Dat lukte niet. Probeer het opnieuw.');
+      f.row.pinned = !f.row.pinned; renderFiles();
+    } },
+    '-',
+    { t: 'Naar prullenbak', ic: 'trash', fn: async function () {
+      var r = await sb.from(f.k.table).update({ deleted_at: new Date().toISOString(), is_public: false }).eq('id', f.row.id);
+      if (r.error) return toast('Dat lukte niet. Probeer het opnieuw.');
+      FILES = FILES.filter(function (x) { return x !== f; }); renderFiles();
+      toast('In de prullenbak gezet', 'Ongedaan maken', async function () { await sb.from(f.k.table).update({ deleted_at: null }).eq('id', f.row.id); loadFiles(); });
+    } }
+  ]);
+}
+async function trashDialog() {
+  var mm = modal('<h2>Prullenbak</h2><div id="tl">' + skeleton() + '</div><div class="foot"><button class="btn" id="empty">' + ic('trash', 1) + 'Prullenbak leegmaken</button><button class="btn pri" data-close>Sluiten</button></div>');
+  mm.el.style.width = '560px';
+  var items;
+  async function load() {
+    try { items = await fetchAll(true); } catch (e) { mm.el.querySelector('#tl').innerHTML = '<p>De prullenbak laadt niet. Check je internet en probeer het opnieuw.</p>'; return; }
+    var tl = mm.el.querySelector('#tl');
+    mm.el.querySelector('#empty').disabled = !items.length;
+    if (!items.length) { tl.innerHTML = '<p>Je prullenbak is leeg. Wat je weggooit komt hier te staan, zodat je het nog kunt terugzetten.</p>'; return; }
+    var l = h('div', 'list trash'); l.style.maxHeight = '360px'; l.style.overflow = 'auto';
+    items.forEach(function (f) {
+      var r = h('div', 'row', '<img alt="" src="' + f.k.icon + '"><span class="n">' + esc(f.row.title || f.k.noun) + '</span><button class="btn" data-a="r">' + ic('restore', 1) + 'Terugzetten</button><button class="ib" data-a="d" title="Definitief verwijderen">' + ic('x', 1) + '</button>');
+      r.querySelector('[data-a=r]').onclick = async function () { await sb.from(f.k.table).update({ deleted_at: null }).eq('id', f.row.id); load(); loadFiles(); };
+      r.querySelector('[data-a=d]').onclick = async function () {
+        if (!(await confirmBox('Definitief verwijderen?', '"' + (f.row.title || f.k.noun) + '" is daarna echt weg. Dit kun je niet ongedaan maken.', 'Verwijder definitief', true))) return;
+        await sb.from(f.k.table).delete().eq('id', f.row.id); load();
+      };
+      l.appendChild(r);
+    });
+    tl.innerHTML = ''; tl.appendChild(l);
+  }
+  mm.el.querySelector('#empty').onclick = async function () {
+    if (!(await confirmBox('Prullenbak leegmaken?', 'Alles in de prullenbak is daarna echt weg. Dit kun je niet ongedaan maken.', 'Maak leeg', true))) return;
+    await Promise.all(KINDS.map(function (k) { return sb.from(k.table).delete().not('deleted_at', 'is', null); })); load();
+  };
+  load();
+}
+async function renameMe() {
+  var n = await promptBox('Je naam', 'Zo heet je in jf.office', nameOf(user), 'Bewaar naam'); if (!n) return;
+  var r = await sb.auth.updateUser({ data: { name: n } });
+  if (r.error) return toast('Je naam wijzigen lukte niet. Probeer het opnieuw.');
+  user = r.data.user || user; $('accName').textContent = nameOf(user); $('accAv').textContent = nameOf(user).charAt(0).toUpperCase();
+}
+$('acc').onclick = function () {
+  popMenu($('acc'), [
+    { html: '<div style="padding:8px 16px 12px"><b style="font-size:15px">' + esc(nameOf(user)) + '</b><div style="color:#5b5f68">' + esc(user.email) + '</div></div>' },
+    '-',
+    { t: 'Naam wijzigen', ic: 'edit', fn: renameMe },
+    { t: 'Wachtwoord wijzigen', ic: 'lock', fn: function () { showAuth('recover'); } },
+    { t: 'Prullenbak', ic: 'trash', fn: trashDialog },
+    '-',
+    { t: 'Uitloggen', ic: 'logout', fn: async function () { await sb.auth.signOut(); user = null; showAuth('login'); } }
+  ]);
+};
+$('aForm').onsubmit = submitAuth;
+$('aSwitch').onclick = function () { authMode(mode === 'login' ? 'signup' : 'login'); };
+$('aForgot').onclick = function () { authMode('forgot'); };
+
+(async function () {
+  if (!(await connect())) return;
+  var recovering = /type=recovery/.test(location.hash);
+  sb.auth.onAuthStateChange(function (ev, s) { if (ev === 'PASSWORD_RECOVERY') { user = s && s.user; showAuth('recover'); } });
+  if (recovering) return;
+  if (user) { if (!goNext()) showMain(); } else showAuth('login');
+})();
+</script></body></html>
