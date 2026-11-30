@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><defs><linearGradient id="pgt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4d7bee"/><stop offset="1" stop-color="#2244b0"/></linearGradient>
+<linearGradient id="pgg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="pgw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#eef0f4"/></linearGradient>
+<filter id="pgs" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="2.5" stdDeviation="2.5" flood-color="#000" flood-opacity=".32"/></filter></defs><rect width="96" height="96" rx="22" fill="url(#pgt)"/><path d="M22 0h52a22 22 0 0 1 22 22v18H0V22A22 22 0 0 1 22 0z" fill="url(#pgg)"/><rect x=".75" y=".75" width="94.5" height="94.5" rx="21.25" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="1.5"/>
+<g filter="url(#pgs)"><rect x="33" y="17" width="42" height="58" rx="3" fill="#cfdcff" transform="rotate(7 54 46)"/></g>
+<g filter="url(#pgs)"><path d="M25 18h29l15 15v44a3 3 0 0 1-3 3H25a3 3 0 0 1-3-3V21a3 3 0 0 1 3-3z" fill="url(#pgw)"/></g>
+<path d="M54 18v12a3 3 0 0 0 3 3h12z" fill="#b9cbf5"/>
+<rect x="28" y="38" width="22" height="5" rx="2" fill="#2f5bd3"/>
+<rect x="28" y="48" width="34" height="3" rx="1.5" fill="#9db2e8"/><rect x="28" y="54" width="34" height="3" rx="1.5" fill="#9db2e8"/><rect x="28" y="60" width="26" height="3" rx="1.5" fill="#9db2e8"/><rect x="28" y="66" width="31" height="3" rx="1.5" fill="#9db2e8"/></svg>
