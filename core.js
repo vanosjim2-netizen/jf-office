@@ -270,3 +270,94 @@ async function startEditor(cfg) {
   setStatus('Alles is opgeslagen');
   cfg.load(DOC.row[cfg.field], false);
 }
+
+/* ---------- Word-bestanden openen (.docx, .doc, .html, .txt) ---------- */
+var IMPORT_EXT = /\.(docx|doc|html?|txt|rtf)$/i;
+function loadScript(src) { return new Promise(function (res, rej) { var s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+function textToHTML(t) { return t.replace(/\r\n?/g, '\n').split(/\n{2,}/).map(function (p) { return '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>'; }).join(''); }
+var DOC_SKIP = /^(Normal|Heading \d|.* Char|Default Paragraph Font|Table Normal|Table Grid|No List|Title|Subtitle|Strong|Emphasis|Quote|Intense .*|Subtle .*|Book Title|List.*|Body Text.*|Header|Footer|Caption|TOC .*|toc .*|Hyperlink|FollowedHyperlink|Root Entry|Header and Footer|WordDocument|.*SummaryInformation|CompObj|Data|[01]Table|Microsoft .*|MSWordDoc|Word\.Document\.\d+|Normal\.dotm?|Calibri.*|Cambria.*|Times New Roman|Arial.*|Symbol|Courier New|Wingdings.*|Liberation .*|DejaVu .*|Segoe .*|Macro Text|Balloon Text|annotation .*|Page Number|Placeholder Text|Light .*|Medium .*|Dark .*|Colorful .*|Grid .*|Revision|Bibliography|Index .*|Plain Text|HTML .*|Normal \(Web\)|No Spacing|Footnote .*|Endnote .*|Line Number|Comment .*|Mention|Hashtag|Smart .*|Unresolved Mention|Document Map|Outline List.*)$/i;
+function binaryDocText(buf) {
+  var b = new Uint8Array(buf), out = [];
+  function scan(s) {
+    var re = /[\t\r\n\x20-\x7EÀ-ÖØ-öø-ý‘-”€]{4,}/g, m, res = [];
+    while ((m = re.exec(s))) {
+      var r = m[0].replace(/^[\s\x00-\x1f]+|[\s]+$/g, '');
+      if (r.length < 4 || DOC_SKIP.test(r)) continue;
+      if ((r.match(/[a-zA-ZÀ-ý]/g) || []).length < r.length * .55) continue;
+      if (!/ /.test(r) && r.length < 12) continue;
+      res.push(r);
+    }
+    return res;
+  }
+  var u = ''; for (var i = 0; i + 1 < b.length; i += 2) u += String.fromCharCode(b[i] | (b[i + 1] << 8));
+  var u2 = ''; for (i = 1; i + 1 < b.length; i += 2) u2 += String.fromCharCode(b[i] | (b[i + 1] << 8));
+  var l = ''; for (i = 0; i < b.length; i++) l += String.fromCharCode(b[i]);
+  var cands = [scan(u), scan(u2), scan(l)];
+  function score(a) { return (a.join(' ').match(/[a-zA-ZÀ-ý]{2,}[ ,.;:!?\r\n]/g) || []).length; }
+  cands.sort(function (x, y) { return score(y) - score(x); });
+  return cands[0].join('\n\n').replace(/\r/g, '\n').replace(/\x07/g, '\n').replace(/[ \t]+\n/g, '\n').trim();
+}
+async function fileToHTML(f) {
+  var ext = (f.name.match(/\.([^.]+)$/) || ['', ''])[1].toLowerCase(), note = '';
+  if (ext === 'docx') {
+    if (!window.mammoth) await loadScript('https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js');
+    var r = await mammoth.convertToHtml({ arrayBuffer: await f.arrayBuffer() }, { styleMap: ["p[style-name='Title'] => h1.title:fresh", "p[style-name='Subtitle'] => h2:fresh"], convertImage: mammoth.images.imgElement(function (img) { return img.read('base64').then(function (d) { return { src: 'data:' + img.contentType + ';base64,' + d }; }); }) });
+    return { html: r.value || '<p><br></p>', note: '' };
+  }
+  if (ext === 'doc' || ext === 'rtf') {
+    var buf = await f.arrayBuffer(), head = new Uint8Array(buf.slice(0, 8));
+    var ole = head[0] === 0xD0 && head[1] === 0xCF && head[2] === 0x11 && head[3] === 0xE0;
+    if (!ole) {
+      var t = new TextDecoder('utf-8').decode(buf);
+      if (/<html|<body|<p[\s>]/i.test(t)) return { html: (t.match(/<body[^>]*>([\s\S]*)<\/body>/i) || [0, t])[1], note: '' };
+      if (/^\{\\rtf/.test(t)) return { html: textToHTML(t.replace(/\\par[d]?/g, '\n').replace(/\{\\[^{}]*\}|\\[a-z]+-?\d* ?|[{}]/g, '')), note: 'Alleen de tekst is overgenomen, zonder opmaak.' };
+      return { html: textToHTML(t), note: '' };
+    }
+    var txt = binaryDocText(buf);
+    if (!txt) throw new Error('leeg');
+    return { html: textToHTML(txt.replace(/\n+/g, '\n\n')), note: 'Dit is een oud Word-bestand. Alleen de tekst is overgenomen, zonder opmaak en plaatjes.' };
+  }
+  var s = await f.text();
+  if (ext === 'html' || ext === 'htm') return { html: (s.match(/<body[^>]*>([\s\S]*)<\/body>/i) || [0, s])[1], note: '' };
+  return { html: textToHTML(s), note: '' };
+}
+async function importDoc(f) {
+  if (!f) return;
+  if (!IMPORT_EXT.test(f.name)) return toast('jf.pages opent .docx, .doc, .html en .txt bestanden');
+  if (!sb || !user) return toast('Log eerst in om een bestand te openen');
+  toast('Bezig met openen van ' + f.name + '...');
+  var res;
+  try { res = await fileToHTML(f); } catch (e) { return toast('Dit bestand kan jf.pages niet lezen. Sla het in Word op als .docx en probeer het opnieuw.'); }
+  var html = window.DOMPurify ? DOMPurify.sanitize(res.html, { FORBID_TAGS: ['style', 'script'] }) : res.html.replace(/<script[\s\S]*?<\/script>/gi, '');
+  var title = f.name.replace(/\.[^.]+$/, '').slice(0, 200) || 'Geopend document';
+  var r = await sb.from('documents').insert({ title: title, content: html }).select('id').single();
+  if (r.error) return toast('Opslaan in jf.office lukte niet. Check je internet en probeer het opnieuw.');
+  if (res.note) try { sessionStorage.setItem('jf-import-note', res.note); } catch (e) {}
+  location.href = (location.pathname.indexOf('/jf-pages/') >= 0 ? '' : '../jf-pages/') + '?id=' + r.data.id;
+}
+function pickAndImport() { pickFile('.docx,.doc,.html,.htm,.txt,.rtf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword').then(importDoc); }
+function setupDrop() {
+  var ov = null, depth = 0;
+  function hasFile(e) { return e.dataTransfer && Array.from(e.dataTransfer.types || []).indexOf('Files') >= 0; }
+  document.addEventListener('dragenter', function (e) {
+    if (!hasFile(e) || !user || (window.DOC && DOC.readOnly)) return; depth++;
+    if (!ov) { ov = h('div', 'ov', '<div class="modal" style="pointer-events:none"><h2>Laat los om te openen</h2><p>Word-bestanden (.docx en .doc), .html en .txt worden een nieuw document in jf.pages.</p></div>'); document.body.appendChild(ov); }
+  });
+  document.addEventListener('dragleave', function () { if (--depth <= 0 && ov) { ov.remove(); ov = null; depth = 0; } });
+  document.addEventListener('dragover', function (e) { if (ov) e.preventDefault(); });
+  document.addEventListener('drop', function (e) { if (!ov) return; e.preventDefault(); ov.remove(); ov = null; depth = 0; var f = e.dataTransfer.files[0]; if (f) importDoc(f); });
+}
+(function () {
+  var oldFM = fileMenuItems;
+  fileMenuItems = function (extra) {
+    var items = oldFM(extra);
+    if (APP && APP.table === 'documents') items.splice(2, 0, { t: 'Word-bestand openen', ic: 'up', k: '.docx, .doc', fn: pickAndImport });
+    return items;
+  };
+  document.addEventListener('DOMContentLoaded', function () {
+    setupDrop();
+    try { var n = sessionStorage.getItem('jf-import-note'); if (n) { sessionStorage.removeItem('jf-import-note'); setTimeout(function () { toast(n); }, 1200); } } catch (e) {}
+    var lh = document.querySelector('#main .lh');
+    if (lh) { var b = h('button', 'btn', ic('up', 1) + 'Word-bestand openen'); b.style.marginLeft = 'auto'; b.onclick = pickAndImport; lh.appendChild(b); }
+  });
+})();
