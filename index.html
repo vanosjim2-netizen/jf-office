@@ -106,8 +106,9 @@ function skeleton() {
   return s + '</div>';
 }
 async function fetchAll(trash) {
+  await ownerCol();
   var res = await Promise.all(KINDS.map(function (k) {
-    var q = sb.from(k.table).select(FIELDS);
+    var q = mine(sb.from(k.table).select(FIELDS));
     q = trash ? q.not('deleted_at', 'is', null) : q.is('deleted_at', null);
     return q.order('updated_at', { ascending: false }).then(function (r) { return { k: k, r: r }; });
   }));
@@ -191,7 +192,7 @@ async function trashDialog() {
   }
   mm.el.querySelector('#empty').onclick = async function () {
     if (!(await confirmBox('Prullenbak leegmaken?', 'Alles in de prullenbak is daarna echt weg. Dit kun je niet ongedaan maken.', 'Maak leeg', true))) return;
-    await Promise.all(KINDS.map(function (k) { return sb.from(k.table).delete().not('deleted_at', 'is', null); })); load();
+    await Promise.all(KINDS.map(function (k) { return mine(sb.from(k.table).delete().not('deleted_at', 'is', null)); })); load();
   };
   load();
 }
