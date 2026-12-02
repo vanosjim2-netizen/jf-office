@@ -141,6 +141,24 @@ async function connect() {
   user = s ? s.user : null;
   return true;
 }
+/* ---------- alleen je eigen bestanden ---------- */
+var OWN_COL = null;
+async function ownerCol() {
+  if (OWN_COL || !user) return OWN_COL;
+  try { OWN_COL = localStorage.getItem('jf-owncol-' + user.id) || null; } catch (e) {}
+  if (OWN_COL) return OWN_COL;
+  var tables = ['documents', 'workbooks', 'presentations', 'notebooks'], names = ['user_id', 'owner', 'owner_id', 'created_by', 'uid', 'author'];
+  for (var t = 0; t < tables.length && !OWN_COL; t++) {
+    var r = await sb.from(tables[t]).select('*').limit(20);
+    if (r.error || !r.data || !r.data.length) continue;
+    var row = r.data.find(function (x) { return Object.keys(x).some(function (k) { return x[k] === user.id; }); });
+    if (row) OWN_COL = Object.keys(row).find(function (k) { return row[k] === user.id && k !== 'id'; }) || null;
+    if (!OWN_COL) OWN_COL = names.find(function (n) { return n in r.data[0]; }) || null;
+  }
+  if (OWN_COL) try { localStorage.setItem('jf-owncol-' + user.id, OWN_COL); } catch (e) {}
+  return OWN_COL;
+}
+function mine(q) { return OWN_COL && user ? q.eq(OWN_COL, user.id) : q; }
 function accountMenu(anchor) {
   popMenu(anchor, [
     { html: '<div style="padding:8px 16px 12px"><b style="font-size:15px">' + esc(nameOf(user)) + '</b><div style="color:#5b5f68">' + esc(user ? user.email : '') + '</div></div>' },
